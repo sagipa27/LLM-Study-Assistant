@@ -1,0 +1,36 @@
+[project]
+name = "sms-llm-chat"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["app/infrastructure/persistence/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's Depends(...) as an argument default is the idiomatic DI pattern.
+"app/interface/http/*.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+exclude = ["app/infrastructure/persistence/migrations/versions"]
+
+[[tool.mypy.overrides]]
+module = "app.domain.*"
+strict = true
+
+[[tool.mypy.overrides]]
+module = "app.application.*"
+strict = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]

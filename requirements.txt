@@ -1,0 +1,18 @@
+# Pinned to exact versions (OWASP A06: Vulnerable and Outdated Components) —
+# reproducible builds, and `pip-audit -r requirements.txt` has a concrete set
+# of versions to check rather than a moving target. Bump deliberately, re-run
+# `pip-audit` and the test suite after any bump.
+fastapi==0.141.1
+uvicorn[standard]==0.52.1
+pydantic==2.13.4
+pydantic-settings==2.15.0
+email-validator==2.3.0
+sqlalchemy==2.0.51
+alembic==1.19.0
+aiosqlite==0.22.1
+asyncpg==0.31.0
+greenlet==3.5.4
+httpx==0.28.1
+pyjwt==2.13.0
+bcrypt==5.0.0
+python-multipart==0.0.32

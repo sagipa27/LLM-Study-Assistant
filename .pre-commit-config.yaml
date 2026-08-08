@@ -1,0 +1,34 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: no-secrets-in-env-template
+        name: no real credentials in .env.example
+        entry: python scripts/check_no_secrets_in_template.py
+        language: system
+        pass_filenames: false
+      - id: pytest
+        name: pytest
+        entry: pytest -q
+        language: system
+        pass_filenames: false
+      - id: mypy
+        name: mypy (domain + application, strict)
+        entry: mypy app/domain app/application
+        language: system
+        pass_filenames: false
+      - id: bandit
+        name: "bandit (SAST: OWASP A03/A05 etc.)"
+        entry: bandit -r app -x app/infrastructure/persistence/migrations -q
+        language: system
+        pass_filenames: false
+      - id: pip-audit
+        name: "pip-audit (OWASP A06: known-vulnerable dependencies)"
+        entry: pip-audit -r requirements.txt
+        language: system
+        pass_filenames: false

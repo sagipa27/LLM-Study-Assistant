@@ -1,0 +1,67 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Pinned, deliberately NOT read from .env. The path has to match the
+      # volume mount below, which is a container detail — letting .env override
+      # it means a host-friendly relative path (needed to run uvicorn directly)
+      # silently points the container at a directory that doesn't exist there.
+      # One .env then can't serve both. Swapping the database is demonstrated by
+      # the `postgres` profile instead.
+      DATABASE_URL: sqlite+aiosqlite:////data/app.db
+    volumes:
+      - sqlite-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: sms_llm
+      POSTGRES_PASSWORD: sms_llm
+      POSTGRES_DB: sms_llm
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sms_llm"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api-postgres:
+    build: .
+    profiles: ["postgres"]
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://sms_llm:sms_llm@postgres:5432/sms_llm
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dev:
+    build: .
+    profiles: ["dev"]
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./app:/app/app
+      - sqlite-data:/data
+    entrypoint: ["sh", "-c", "alembic upgrade head && python -m app.infrastructure.persistence.seed_admin && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --no-server-header"]
+
+volumes:
+  sqlite-data:
+  postgres-data:
